@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { WhatsAppIcon, whatsappUrl } from "@/components/ui/WhatsApp";
 import { BRAND } from "@/lib/brand";
 import { formatZAR } from "@/lib/money";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, type ApiBody, type OrderStatus, type PublicOrder } from "@/lib/types";
@@ -143,6 +144,14 @@ export function OrderTracker({ initial, reference }: { initial: PublicOrder; ref
         ))}
         . Keep your code <strong className="text-cream">{order.code}</strong> to track this order.
       </p>
+      <a
+        href={whatsappUrl(`Hi Dee-Lush Kota's, I have a question about my order ${order.code}.`)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn mx-auto mt-4 flex w-full max-w-xs bg-[#25D366] text-white hover:bg-[#1ebe5b]"
+      >
+        <WhatsAppIcon /> WhatsApp us about this order
+      </a>
     </div>
   );
 }

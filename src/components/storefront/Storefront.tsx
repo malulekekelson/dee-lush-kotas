@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { FoodImage } from "@/components/ui/FoodImage";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { WhatsAppFloat, WhatsAppIcon, whatsappUrl } from "@/components/ui/WhatsApp";
 import { BRAND } from "@/lib/brand";
 import { groupHours } from "@/lib/hours";
 import { formatZAR } from "@/lib/money";
@@ -97,6 +98,14 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
                 📞 {p.display}
               </a>
             ))}
+            <a
+              href={whatsappUrl("Hi Dee-Lush Kota's! ")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="chip border-[#25D366]/50 bg-[#25D366]/10 font-semibold text-[#4ade80] hover:bg-[#25D366]/20"
+            >
+              <WhatsAppIcon className="h-4 w-4" /> WhatsApp us
+            </a>
           </div>
         </div>
       </header>
@@ -183,6 +192,9 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
                 {p.display}
               </a>
             ))}
+            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-[#4ade80] hover:underline">
+              <WhatsAppIcon className="h-4 w-4" /> WhatsApp {BRAND.whatsapp.display}
+            </a>
             <p className="mt-2">Pay online (Paystack) or cash in person.</p>
           </div>
         </div>
@@ -199,6 +211,8 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
           </button>
         </div>
       )}
+
+      <WhatsAppFloat raised={cart.count > 0} message="Hi Dee-Lush Kota's! " />
 
       {toast && (
         <div role="status" className="animate-fade fixed left-1/2 top-4 z-[60] -translate-x-1/2 rounded-full bg-cream px-4 py-2 text-sm font-semibold text-ink shadow-lg">
