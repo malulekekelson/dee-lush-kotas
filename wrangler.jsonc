@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dee-lush-kotas",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Self-reference service binding; the service name must match the worker name.
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "dee-lush-kotas"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dee-lush-kotas-db",
+      // Replace with the id printed by `npx wrangler d1 create dee-lush-kotas-db`
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      // Menu item photos
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "dee-lush-kotas-media"
+    }
+  ],
+  "vars": {
+    // Public origin of the site, used for Paystack callback URLs.
+    "SITE_URL": "http://localhost:3000",
+    // Optional: public R2 custom domain (e.g. https://media.example.co.za). Empty = serve via /media/* from this worker.
+    "MEDIA_BASE_URL": ""
+  },
+  // Uncomment and set your domain once it is on Cloudflare DNS (see README, "Custom domain").
+  // "routes": [
+  //   { "pattern": "deelushkotas.co.za", "custom_domain": true },
+  //   { "pattern": "www.deelushkotas.co.za", "custom_domain": true }
+  // ],
+  "observability": { "enabled": true }
+}

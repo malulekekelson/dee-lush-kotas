@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #101214;
+  --color-coal: #181b1f;
+  --color-coal-2: #22272c;
+  --color-coal-3: #2e343a;
+  --color-gold: #d6a740;
+  --color-gold-soft: #ecd08a;
+  --color-gold-deep: #a97d22;
+  --color-cream: #f6efe0;
+  --color-muted: #a7a196;
+  --color-ok: #4ade80;
+  --color-warn: #fbbf24;
+  --color-bad: #f87171;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-ink text-cream antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold;
+  }
+  input,
+  textarea,
+  select {
+    @apply bg-coal-2 border border-coal-3 rounded-xl px-3 py-2.5 text-cream placeholder:text-muted/70 w-full;
+  }
+  input:focus,
+  textarea:focus,
+  select:focus {
+    @apply border-gold outline-none;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply w-auto accent-gold;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-gold {
+  @apply btn bg-gold text-ink hover:bg-gold-soft;
+}
+@utility btn-ghost {
+  @apply btn border border-coal-3 bg-coal-2 text-cream hover:border-gold/60;
+}
+@utility btn-danger {
+  @apply btn border border-bad/40 bg-bad/10 text-bad hover:bg-bad/20;
+}
+@utility card {
+  @apply rounded-2xl border border-coal-3 bg-coal;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm transition select-none;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-cream/90;
+}
+@utility heading {
+  font-family: var(--font-display);
+  @apply font-extrabold uppercase tracking-wide;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes sheet-left {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-sheet { animation: sheet-up 220ms ease-out; }
+@media (min-width: 768px) {
+  .animate-sheet { animation: sheet-left 220ms ease-out; }
+}
+.animate-fade { animation: fade-in 180ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet, .animate-fade { animation: none; }
+}
