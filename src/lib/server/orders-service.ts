@@ -15,6 +15,7 @@ export async function quoteCart(lines: CartLineInput[], fulfillment: Fulfillment
     fulfillment,
     deliveryFeeCents: shop.deliveryFeeCents,
     maxSauces: shop.maxSauces,
+    maxSpices: shop.maxSpices,
   });
   return { ...result, shop };
 }

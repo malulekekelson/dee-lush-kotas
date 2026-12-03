@@ -142,6 +142,20 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
             </div>
           </section>
         )}
+
+        {menu.spices.length > 0 && (
+          <section className="mt-4 rounded-2xl border border-coal-3 bg-coal p-5">
+            <h2 className="heading text-lg text-gold">Spices</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {menu.spices.map((s) => (
+                <span key={s.id} className={`chip border-coal-3 ${s.isAvailable ? "bg-coal-2" : "text-muted line-through"}`}>
+                  {s.name}
+                  {!s.isAvailable && <OutOfOrderBadge />}
+                </span>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       <footer className="mx-auto mt-12 max-w-5xl px-5 text-sm text-muted">
@@ -198,6 +212,7 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
           item={menu.items.find((i) => i.id === selected.id) ?? selected}
           menu={menu}
           maxSauces={shop.maxSauces}
+          maxSpices={shop.maxSpices}
           canOrder={canOrder}
           onClose={() => setSelected(null)}
           onAdd={onAdd}

@@ -16,6 +16,7 @@ export const cartLineSchema = z.object({
   menuItemId: id,
   quantity: z.number().int().min(1).max(MAX_LINE_QUANTITY),
   sauceIds: ids.default([]),
+  spiceIds: ids.default([]),
   removedIngredientIds: ids.default([]),
   extraIds: ids.default([]),
   notes: z.string().trim().max(200).optional(),
@@ -106,6 +107,7 @@ export const menuItemSchema = z.object({
   description: z.string().trim().max(400).default(""),
   priceCents: priceCents.refine((n) => n > 0, "Price must be more than R0."),
   saucesEnabled: z.boolean(),
+  spicesEnabled: z.boolean().default(true),
   extrasEnabled: z.boolean(),
   isAvailable: z.boolean(),
   sortOrder: z.number().int().min(0).max(999).default(0),
@@ -125,6 +127,7 @@ export const settingsSchema = z.object({
   deliveryEnabled: z.boolean().optional(),
   deliveryFeeCents: priceCents.optional(),
   maxSauces: z.number().int().min(1).max(5).optional(),
+  maxSpices: z.number().int().min(1).max(5).optional(),
   hours: z
     .array(
       z

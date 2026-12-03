@@ -2,7 +2,7 @@
 
 Online ordering for Dee-Lush Kota's, 6812 Molware Estate, Centurion.
 
-- **Storefront** (`/`): mobile-first menu, live open/closed badge (Africa/Johannesburg time), customisable kotas (sauces, remove ingredients, paid add-ons, kitchen notes), cart and checkout, Paystack or Cash in Person, order tracking.
+- **Storefront** (`/`): mobile-first menu, live open/closed badge (Africa/Johannesburg time), customisable kotas (sauces, spices, remove ingredients, paid add-ons, kitchen notes), cart and checkout, Paystack or Cash in Person, order tracking.
 - **Hidden admin portal** (`/<ADMIN_PATH_SLUG>`): kitchen order board, daily metrics, Out-of-Order stock controls, menu editor with photo upload, shop open/closed/busy override and hours.
 
 **Stack:** Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4, running on **Cloudflare Workers** via `@opennextjs/cloudflare`, with **D1** (database), **R2** (photos) and **Paystack** (online payments).
@@ -30,6 +30,7 @@ Online ordering for Dee-Lush Kota's, 6812 Molware Estate, Centurion.
 migrations/
   0001_schema.sql            D1 schema (schema.sql)
   0002_seed.sql              Menu, ingredients, sauces, add-ons, hours, settings (seed.sql)
+  0003_spices.sql            Spice options (starter list) + per-item spices switch
 scripts/
   hash-passcode.mjs          Generates ADMIN_PASSCODE_HASH
 src/
@@ -221,10 +222,12 @@ Open `https://<your-domain>/<ADMIN_PATH_SLUG>` and sign in with the passcode. Bo
 | Tab | What it does |
 | --- | --- |
 | **Orders** | Kitchen queue (auto-refresh every 15 s, chime on new orders). Filter by status and by payment (Paystack / Cash). Each order shows its payment state: Paid / Pending Cash / Unpaid. One-tap **Mark Preparing → Ready → Completed** (cash orders: "Cash received · Complete") or **Cancel**. Daily metrics: total orders, Paystack revenue, cash orders/total/collected, cancelled and awaiting payment. Pick any date. |
-| **Stock** | Turn ingredients Out of Order across the whole menu; tap an ingredient on one item to mark it out there only; mark whole items Sold out; toggle sauces; edit add-on prices and switch add-ons on or off; add new ingredients, sauces and add-ons. |
-| **Menu** | Create and edit items: name, category (or a new one), price in rand, description, display order, ingredients (removable or core), sauce choice, add-ons, availability, and **photo upload** (JPEG/PNG/WebP ≤ 5 MB → R2). Delete items. |
-| **Shop** | Override **Auto / Open / Busy / Closed**, busy message, pre-orders on or off, delivery on or off and fee, max sauces per item, and weekly operating hours. |
+| **Stock** | Turn ingredients Out of Order across the whole menu; tap an ingredient on one item to mark it out there only; mark whole items Sold out; switch sauces and spices on/off, add or delete them; edit add-on prices and switch add-ons on or off; add new ingredients, sauces and add-ons. |
+| **Menu** | Create and edit items: name, category (or a new one), price in rand, description, display order, ingredients (removable or core), sauce choice, spices on/off, add-ons, availability, and **photo upload** (JPEG/PNG/WebP ≤ 5 MB → R2). Delete items. |
+| **Shop** | Override **Auto / Open / Busy / Closed**, busy message, pre-orders on or off, delivery on or off and fee, max sauces and max spices per item, and weekly operating hours. |
 
+> **Seeded spices** (Chip Spice, Aromat, Chilli, Peri-Peri, Salt & Vinegar) are a starter list — rename by deleting and re-adding under **Stock**. Spices are free and optional (up to 2 per item by default).
+>
 > **Seeded add-ons** (Extra Cheese R5, Extra Egg R6, Extra Vienna R7, Extra Polony R5, Extra Chips R6, Extra Atchaar R3) are a starter set, not prices from the printed menu. Adjust or switch them off under **Stock** before going live. The delivery fee starts at R0.
 
 ---
@@ -263,7 +266,7 @@ Public:
 
 Admin (session cookie required; 404 otherwise):
 
-`POST /api/admin/login` · `POST /api/admin/logout` · `GET /api/admin/orders?date&status&payment` · `PATCH /api/admin/orders/:id` · `GET /api/admin/summary?date` · `GET|POST /api/admin/menu` · `PUT|PATCH|DELETE /api/admin/menu/:id` · `POST|DELETE /api/admin/menu/:id/image` · `PATCH /api/admin/menu/:id/ingredients/:ingredientId` · `GET|POST /api/admin/ingredients` · `PATCH /api/admin/ingredients/:id` · `POST /api/admin/sauces` · `PATCH /api/admin/sauces/:id` · `POST /api/admin/extras` · `PATCH /api/admin/extras/:id` · `GET|PUT /api/admin/settings`
+`POST /api/admin/login` · `POST /api/admin/logout` · `GET /api/admin/orders?date&status&payment` · `PATCH /api/admin/orders/:id` · `GET /api/admin/summary?date` · `GET|POST /api/admin/menu` · `PUT|PATCH|DELETE /api/admin/menu/:id` · `POST|DELETE /api/admin/menu/:id/image` · `PATCH /api/admin/menu/:id/ingredients/:ingredientId` · `GET|POST /api/admin/ingredients` · `PATCH /api/admin/ingredients/:id` · `POST /api/admin/sauces` · `PATCH|DELETE /api/admin/sauces/:id` · `POST /api/admin/spices` · `PATCH|DELETE /api/admin/spices/:id` · `POST /api/admin/extras` · `PATCH /api/admin/extras/:id` · `GET|PUT /api/admin/settings`
 
 ---
 

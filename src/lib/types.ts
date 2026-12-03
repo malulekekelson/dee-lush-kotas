@@ -20,6 +20,7 @@ export interface ShopSettings {
   deliveryEnabled: boolean;
   deliveryFeeCents: number;
   maxSauces: number;
+  maxSpices: number;
 }
 
 export interface ShopStatus {
@@ -38,6 +39,7 @@ export interface ShopInfo {
   deliveryEnabled: boolean;
   deliveryFeeCents: number;
   maxSauces: number;
+  maxSpices: number;
 }
 
 export interface MenuIngredient {
@@ -59,6 +61,7 @@ export interface MenuItem {
   imageKey: string | null;
   imageUrl: string | null;
   saucesEnabled: boolean;
+  spicesEnabled: boolean;
   extrasEnabled: boolean;
   /** Admin toggle. */
   isAvailable: boolean;
@@ -74,6 +77,9 @@ export interface Sauce {
   name: string;
   isAvailable: boolean;
 }
+
+/** Free spice sprinkled on an item (same shape as a sauce). */
+export type Spice = Sauce;
 
 export interface Extra {
   id: number;
@@ -96,6 +102,7 @@ export interface Menu {
   categories: Category[];
   items: MenuItem[];
   sauces: Sauce[];
+  spices: Spice[];
   extras: Extra[];
 }
 
@@ -104,6 +111,7 @@ export interface CartLineInput {
   menuItemId: number;
   quantity: number;
   sauceIds: number[];
+  spiceIds: number[];
   removedIngredientIds: number[];
   extraIds: number[];
   notes?: string;
@@ -116,6 +124,7 @@ export interface PricedLine {
   unitPriceCents: number;
   lineTotalCents: number;
   sauces: string[];
+  spices: string[];
   removed: string[];
   outOfOrder: string[];
   extras: { name: string; priceCents: number }[];
@@ -134,6 +143,7 @@ export interface PublicOrderItem {
   quantity: number;
   lineTotalCents: number;
   sauces: string[];
+  spices: string[];
   removed: string[];
   extras: { name: string; priceCents: number }[];
   notes: string | null;

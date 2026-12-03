@@ -10,7 +10,7 @@ const STORAGE_KEY = "dlk-cart-v1";
 
 function lineKey(l: CartLineInput): string {
   const sort = (a: number[]) => [...a].sort((x, y) => x - y).join(",");
-  return [l.menuItemId, sort(l.sauceIds), sort(l.removedIngredientIds), sort(l.extraIds), (l.notes ?? "").trim()].join("|");
+  return [l.menuItemId, sort(l.sauceIds), sort(l.spiceIds ?? []), sort(l.removedIngredientIds), sort(l.extraIds), (l.notes ?? "").trim()].join("|");
 }
 
 interface CartApi {
@@ -33,7 +33,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as CartLine[];
-        if (Array.isArray(parsed)) setLines(parsed.filter((l) => l && typeof l.menuItemId === "number"));
+        if (Array.isArray(parsed)) {
+          // Carts saved before spices existed have no spiceIds.
+          setLines(parsed.filter((l) => l && typeof l.menuItemId === "number").map((l) => ({ ...l, spiceIds: l.spiceIds ?? [] })));
+        }
       }
     } catch {
       /* corrupt storage — start empty */

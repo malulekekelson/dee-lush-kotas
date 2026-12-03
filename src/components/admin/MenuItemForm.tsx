@@ -29,6 +29,7 @@ export function MenuItemForm({ base, itemId }: { base: string; itemId?: number }
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
   const [saucesEnabled, setSaucesEnabled] = useState(true);
+  const [spicesEnabled, setSpicesEnabled] = useState(true);
   const [extrasEnabled, setExtrasEnabled] = useState(false);
   const [isAvailable, setIsAvailable] = useState(true);
   const [sortOrder, setSortOrder] = useState("0");
@@ -56,6 +57,7 @@ export function MenuItemForm({ base, itemId }: { base: string; itemId?: number }
           setPrice(centsToRandsInput(it.priceCents));
           setDescription(it.description);
           setSaucesEnabled(it.saucesEnabled);
+          setSpicesEnabled(it.spicesEnabled);
           setExtrasEnabled(it.extrasEnabled);
           setIsAvailable(it.isAvailable);
           setSortOrder(String(it.sortOrder));
@@ -103,6 +105,7 @@ export function MenuItemForm({ base, itemId }: { base: string; itemId?: number }
         description,
         priceCents,
         saucesEnabled,
+        spicesEnabled,
         extrasEnabled,
         isAvailable,
         sortOrder: Number(sortOrder) || 0,
@@ -221,6 +224,9 @@ export function MenuItemForm({ base, itemId }: { base: string; itemId?: number }
         <div className="flex flex-col justify-end gap-2 text-sm">
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={saucesEnabled} onChange={(e) => setSaucesEnabled(e.target.checked)} /> Customer chooses sauces
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={spicesEnabled} onChange={(e) => setSpicesEnabled(e.target.checked)} /> Customer can add spices
           </label>
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={extrasEnabled} onChange={(e) => setExtrasEnabled(e.target.checked)} /> Offer paid add-ons

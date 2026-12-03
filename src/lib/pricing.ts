@@ -35,7 +35,7 @@ export type PriceResult = { ok: true; quote: Quote } | { ok: false; errors: stri
 export function priceCart(
   menu: Menu,
   lines: CartLineInput[],
-  opts: { fulfillment: Fulfillment; deliveryFeeCents: number; maxSauces: number },
+  opts: { fulfillment: Fulfillment; deliveryFeeCents: number; maxSauces: number; maxSpices: number },
 ): PriceResult {
   const errors: string[] = [];
   const priced: PricedLine[] = [];
@@ -45,6 +45,7 @@ export function priceCart(
 
   const items = new Map(menu.items.map((i) => [i.id, i]));
   const sauces = new Map(menu.sauces.map((s) => [s.id, s]));
+  const spices = new Map(menu.spices.map((s) => [s.id, s]));
   const extras = new Map(menu.extras.map((e) => [e.id, e]));
 
   for (const line of lines) {
@@ -118,6 +119,35 @@ export function priceCart(
       continue;
     }
 
+    // Spices (free, optional)
+    const spiceIds = [...new Set(line.spiceIds ?? [])];
+    const chosenSpices: string[] = [];
+    if (spiceIds.length > 0) {
+      if (!item.spicesEnabled) {
+        errors.push(`${item.name} doesn't take spices.`);
+        continue;
+      }
+      if (spiceIds.length > opts.maxSpices) {
+        errors.push(`${item.name}: choose at most ${opts.maxSpices} spice${opts.maxSpices === 1 ? "" : "s"}.`);
+        continue;
+      }
+      for (const id of spiceIds) {
+        const spice = spices.get(id);
+        if (!spice) {
+          errors.push(`${item.name}: a selected spice is no longer offered.`);
+          lineOk = false;
+          break;
+        }
+        if (!spice.isAvailable) {
+          errors.push(`${spice.name} spice is out of order — please choose another.`);
+          lineOk = false;
+          break;
+        }
+        chosenSpices.push(spice.name);
+      }
+      if (!lineOk) continue;
+    }
+
     // Paid extras
     const extraIds = [...new Set(line.extraIds)];
     const chosenExtras: { name: string; priceCents: number }[] = [];
@@ -150,6 +180,7 @@ export function priceCart(
       unitPriceCents: unit,
       lineTotalCents: unit * line.quantity,
       sauces: chosenSauces,
+      spices: chosenSpices,
       removed,
       outOfOrder,
       extras: chosenExtras,

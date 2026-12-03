@@ -1,6 +1,6 @@
 import { bool, nowIso } from "./client";
 import { mediaUrl } from "@/lib/media";
-import type { Category, Extra, Menu, MenuIngredient, MenuItem, Sauce } from "@/lib/types";
+import type { Category, Extra, Menu, MenuIngredient, MenuItem, Sauce, Spice } from "@/lib/types";
 
 interface ItemRow {
   id: number;
@@ -11,6 +11,7 @@ interface ItemRow {
   price_cents: number;
   image_key: string | null;
   sauces_enabled: number;
+  spices_enabled: number;
   extras_enabled: number;
   is_available: number;
   sort_order: number;
@@ -27,11 +28,11 @@ interface ItemIngredientRow {
 
 /** Loads the full menu with availability resolved. One D1 round trip (batched). */
 export async function loadMenu(db: D1Database, mediaBaseUrl?: string): Promise<Menu> {
-  const [cats, items, ings, sauces, extras] = await db.batch([
+  const [cats, items, ings, sauces, spices, extras] = await db.batch([
     db.prepare("SELECT id, name, sort_order FROM categories ORDER BY sort_order, name"),
     db.prepare(
       `SELECT m.id, m.slug, m.name, m.category_id, m.description, m.price_cents, m.image_key,
-              m.sauces_enabled, m.extras_enabled, m.is_available, m.sort_order
+              m.sauces_enabled, m.spices_enabled, m.extras_enabled, m.is_available, m.sort_order
          FROM menu_items m
          JOIN categories c ON c.id = m.category_id
         ORDER BY c.sort_order, m.sort_order, m.name`,
@@ -44,6 +45,7 @@ export async function loadMenu(db: D1Database, mediaBaseUrl?: string): Promise<M
         ORDER BY mi.menu_item_id, mi.sort_order, i.name`,
     ),
     db.prepare("SELECT id, name, is_available FROM sauces ORDER BY sort_order, name"),
+    db.prepare("SELECT id, name, is_available FROM spices ORDER BY sort_order, name"),
     db.prepare(
       `SELECT e.id, e.name, e.price_cents, e.ingredient_id, e.is_available,
               COALESCE(i.is_available, 1) AS ingredient_available
@@ -85,6 +87,7 @@ export async function loadMenu(db: D1Database, mediaBaseUrl?: string): Promise<M
       imageKey: r.image_key,
       imageUrl: mediaUrl(r.image_key, mediaBaseUrl),
       saucesEnabled: bool(r.sauces_enabled),
+      spicesEnabled: bool(r.spices_enabled),
       extrasEnabled: bool(r.extras_enabled),
       isAvailable,
       orderable: unavailableReason === null,
@@ -101,6 +104,9 @@ export async function loadMenu(db: D1Database, mediaBaseUrl?: string): Promise<M
     items: menuItems,
     sauces: (sauces.results as { id: number; name: string; is_available: number }[]).map(
       (s): Sauce => ({ id: s.id, name: s.name, isAvailable: bool(s.is_available) }),
+    ),
+    spices: (spices.results as { id: number; name: string; is_available: number }[]).map(
+      (s): Spice => ({ id: s.id, name: s.name, isAvailable: bool(s.is_available) }),
     ),
     extras: (
       extras.results as {
@@ -191,6 +197,29 @@ export async function createSauce(db: D1Database, name: string) {
     .run();
 }
 
+export async function deleteSauce(db: D1Database, sauceId: number) {
+  const r = await db.prepare("DELETE FROM sauces WHERE id = ?").bind(sauceId).run();
+  return r.meta.changes > 0;
+}
+
+export async function setSpiceAvailability(db: D1Database, spiceId: number, available: boolean) {
+  const r = await db.prepare("UPDATE spices SET is_available = ? WHERE id = ?").bind(available ? 1 : 0, spiceId).run();
+  return r.meta.changes > 0;
+}
+
+export async function createSpice(db: D1Database, name: string) {
+  await db
+    .prepare("INSERT INTO spices (name, sort_order) VALUES (?, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM spices))")
+    .bind(name.trim())
+    .run();
+}
+
+/** Past orders keep spice names as text, so deleting a spice never breaks order history. */
+export async function deleteSpice(db: D1Database, spiceId: number) {
+  const r = await db.prepare("DELETE FROM spices WHERE id = ?").bind(spiceId).run();
+  return r.meta.changes > 0;
+}
+
 export async function updateExtra(
   db: D1Database,
   extraId: number,
@@ -231,6 +260,7 @@ export interface MenuItemWrite {
   description: string;
   priceCents: number;
   saucesEnabled: boolean;
+  spicesEnabled: boolean;
   extrasEnabled: boolean;
   isAvailable: boolean;
   sortOrder: number;
@@ -291,9 +321,9 @@ export async function saveMenuItem(db: D1Database, input: MenuItemWrite, itemId?
     const slug = await uniqueSlug(db, input.name);
     const row = await db
       .prepare(
-        `INSERT INTO menu_items (slug, name, category_id, description, price_cents, sauces_enabled, extras_enabled,
-                                 is_available, sort_order, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+        `INSERT INTO menu_items (slug, name, category_id, description, price_cents, sauces_enabled, spices_enabled,
+                                 extras_enabled, is_available, sort_order, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
       )
       .bind(
         slug,
@@ -302,6 +332,7 @@ export async function saveMenuItem(db: D1Database, input: MenuItemWrite, itemId?
         input.description.trim(),
         input.priceCents,
         input.saucesEnabled ? 1 : 0,
+        input.spicesEnabled ? 1 : 0,
         input.extrasEnabled ? 1 : 0,
         input.isAvailable ? 1 : 0,
         input.sortOrder,
@@ -316,7 +347,7 @@ export async function saveMenuItem(db: D1Database, input: MenuItemWrite, itemId?
       .prepare(
         `UPDATE menu_items
             SET name = ?, category_id = ?, description = ?, price_cents = ?, sauces_enabled = ?,
-                extras_enabled = ?, is_available = ?, sort_order = ?, updated_at = ?
+                spices_enabled = ?, extras_enabled = ?, is_available = ?, sort_order = ?, updated_at = ?
           WHERE id = ?`,
       )
       .bind(
@@ -325,6 +356,7 @@ export async function saveMenuItem(db: D1Database, input: MenuItemWrite, itemId?
         input.description.trim(),
         input.priceCents,
         input.saucesEnabled ? 1 : 0,
+        input.spicesEnabled ? 1 : 0,
         input.extrasEnabled ? 1 : 0,
         input.isAvailable ? 1 : 0,
         input.sortOrder,

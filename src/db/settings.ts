@@ -9,6 +9,7 @@ const DEFAULTS: ShopSettings = {
   deliveryEnabled: true,
   deliveryFeeCents: 0,
   maxSauces: 2,
+  maxSpices: 2,
 };
 
 const OVERRIDE_MODES: OverrideMode[] = ["auto", "open", "closed", "busy"];
@@ -31,6 +32,7 @@ export async function loadSettingsAndHours(db: D1Database): Promise<{ settings: 
     deliveryEnabled: map.has("delivery_enabled") ? bool(map.get("delivery_enabled")) : DEFAULTS.deliveryEnabled,
     deliveryFeeCents: int("delivery_fee_cents", DEFAULTS.deliveryFeeCents),
     maxSauces: Math.max(1, int("max_sauces", DEFAULTS.maxSauces)),
+    maxSpices: Math.max(1, int("max_spices", DEFAULTS.maxSpices)),
   };
   const hours = (h.results as { day_of_week: number; open_time: string; close_time: string; is_closed: number }[]).map(
     (r): OperatingHours => ({
@@ -51,6 +53,7 @@ export async function loadShopInfo(db: D1Database, now = new Date()): Promise<Sh
     deliveryEnabled: settings.deliveryEnabled,
     deliveryFeeCents: settings.deliveryFeeCents,
     maxSauces: settings.maxSauces,
+    maxSpices: settings.maxSpices,
     settings,
   };
 }
@@ -64,6 +67,7 @@ export async function saveSettings(db: D1Database, patch: Partial<ShopSettings>,
   if (patch.deliveryEnabled !== undefined) entries.push(["delivery_enabled", patch.deliveryEnabled ? "1" : "0"]);
   if (patch.deliveryFeeCents !== undefined) entries.push(["delivery_fee_cents", String(patch.deliveryFeeCents)]);
   if (patch.maxSauces !== undefined) entries.push(["max_sauces", String(patch.maxSauces)]);
+  if (patch.maxSpices !== undefined) entries.push(["max_spices", String(patch.maxSpices)]);
 
   const stmts: D1PreparedStatement[] = entries.map(([k, v]) =>
     db

@@ -22,6 +22,7 @@ export function ItemCustomizer({
   item,
   menu,
   maxSauces,
+  maxSpices,
   canOrder,
   onClose,
   onAdd,
@@ -29,12 +30,14 @@ export function ItemCustomizer({
   item: MenuItem;
   menu: Menu;
   maxSauces: number;
+  maxSpices: number;
   canOrder: boolean;
   onClose: () => void;
   onAdd: (line: CartLineInput) => void;
 }) {
   const [removed, setRemoved] = useState<number[]>([]);
   const [sauceIds, setSauceIds] = useState<number[]>([]);
+  const [spiceIds, setSpiceIds] = useState<number[]>([]);
   const [extraIds, setExtraIds] = useState<number[]>([]);
   const [notes, setNotes] = useState("");
   const [qty, setQty] = useState(1);
@@ -58,12 +61,21 @@ export function ItemCustomizer({
     });
   };
 
+  const toggleSpice = (id: number) => {
+    setSpiceIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= maxSpices) return maxSpices === 1 ? [id] : prev;
+      return [...prev, id];
+    });
+  };
+
   const submit = () => {
     onAdd({
       menuItemId: item.id,
       quantity: qty,
       removedIngredientIds: removed,
       sauceIds: showSauces ? sauceIds : [],
+      spiceIds: item.spicesEnabled ? spiceIds : [],
       extraIds,
       notes: notes.trim() || undefined,
     });
@@ -181,6 +193,37 @@ export function ItemCustomizer({
               {item.ingredients.find((i) => isSauceIngredient(i.name))?.outOfOrder ? "Sauce is out of order right now." : "You removed the sauce."}
             </p>
           )}
+        </section>
+      )}
+
+      {item.spicesEnabled && menu.spices.length > 0 && (
+        <section className="mt-6">
+          <h3 className="heading mb-1 text-sm text-gold-soft">Spice</h3>
+          <p className="mb-3 text-xs text-muted">Optional — up to {maxSpices}.</p>
+          <div className="flex flex-wrap gap-2">
+            {menu.spices.map((s) => {
+              const selected = spiceIds.includes(s.id);
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  disabled={!s.isAvailable}
+                  onClick={() => toggleSpice(s.id)}
+                  aria-pressed={selected}
+                  className={`chip ${
+                    !s.isAvailable
+                      ? "cursor-not-allowed border-coal-3 text-muted line-through"
+                      : selected
+                        ? "border-gold bg-gold text-ink font-semibold"
+                        : "border-coal-3 bg-coal-2 hover:border-gold/60"
+                  }`}
+                >
+                  {s.name}
+                  {!s.isAvailable && <span className="ml-1 text-[10px] font-bold uppercase text-bad no-underline">Out</span>}
+                </button>
+              );
+            })}
+          </div>
         </section>
       )}
 

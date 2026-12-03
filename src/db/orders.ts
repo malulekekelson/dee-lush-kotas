@@ -51,7 +51,7 @@ const ORDER_SELECT = `
   SELECT o.*,
          (SELECT json_group_array(json_object(
                    'name', oi.name, 'quantity', oi.quantity, 'line_total_cents', oi.line_total_cents,
-                   'sauces', json(oi.sauces_json), 'removed', json(oi.removed_json),
+                   'sauces', json(oi.sauces_json), 'spices', json(oi.spices_json), 'removed', json(oi.removed_json),
                    'extras', json(oi.extras_json), 'notes', oi.notes))
             FROM order_items oi WHERE oi.order_id = o.id) AS items_json
     FROM orders o`;
@@ -61,6 +61,7 @@ interface ItemJson {
   quantity: number;
   line_total_cents: number;
   sauces: string[];
+  spices?: string[];
   removed: (string | { outOfOrder: string })[];
   extras: { name: string; price_cents: number }[];
   notes: string | null;
@@ -76,6 +77,7 @@ function parseItems(json: string) {
       quantity: i.quantity,
       lineTotalCents: i.line_total_cents,
       sauces: i.sauces,
+      spices: i.spices ?? [],
       removed,
       outOfOrder,
       extras: i.extras.map((e) => ({ name: e.name, priceCents: e.price_cents })),
@@ -189,8 +191,8 @@ export async function createOrder(db: D1Database, input: NewOrder): Promise<{ id
         db
           .prepare(
             `INSERT INTO order_items (order_id, menu_item_id, name, quantity, unit_price_cents, line_total_cents,
-                                      sauces_json, removed_json, extras_json, notes)
-             VALUES ((SELECT id FROM orders WHERE code = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                                      sauces_json, spices_json, removed_json, extras_json, notes)
+             VALUES ((SELECT id FROM orders WHERE code = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .bind(
             code,
@@ -200,6 +202,7 @@ export async function createOrder(db: D1Database, input: NewOrder): Promise<{ id
             l.unitPriceCents,
             l.lineTotalCents,
             JSON.stringify(l.sauces),
+            JSON.stringify(l.spices),
             JSON.stringify([...l.removed, ...l.outOfOrder.map((o) => ({ outOfOrder: o }))]),
             JSON.stringify(l.extras.map((e) => ({ name: e.name, price_cents: e.priceCents }))),
             l.notes,

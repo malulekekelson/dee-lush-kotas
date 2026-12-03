@@ -36,7 +36,7 @@ export function StockManager() {
   async function mutate(key: string, path: string, method: string, body: unknown) {
     setPending(key);
     try {
-      await adminFetch(path, { method, body: jsonBody(body) });
+      await adminFetch(path, { method, body: body === undefined ? undefined : jsonBody(body) });
       await load();
     } catch (e) {
       alert((e as Error).message);
@@ -131,24 +131,24 @@ export function StockManager() {
         </div>
       </section>
 
-      {/* Sauces */}
-      <section>
-        <h2 className="heading mb-3 text-lg text-cream">Sauces</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {data.sauces.map((s) => (
-            <div key={s.id} className="card flex items-center justify-between gap-3 px-4 py-3">
-              <p className="font-semibold">{s.name}</p>
-              <Toggle
-                label={`${s.name} availability`}
-                checked={s.isAvailable}
-                disabled={pending === `sauce-${s.id}`}
-                onChange={(v) => mutate(`sauce-${s.id}`, `/sauces/${s.id}`, "PATCH", { isAvailable: v })}
-              />
-            </div>
-          ))}
-        </div>
-        <AddByName placeholder="New sauce" onAdd={(name) => mutate("sauce-new", "/sauces", "POST", { name })} />
-      </section>
+      <OptionList
+        title="Sauces"
+        noun="sauce"
+        path="/sauces"
+        options={data.sauces}
+        pending={pending}
+        mutate={mutate}
+      />
+
+      <OptionList
+        title="Spices"
+        noun="spice"
+        path="/spices"
+        help="Free, optional sprinkles on items with spices switched on (Menu tab)."
+        options={data.spices}
+        pending={pending}
+        mutate={mutate}
+      />
 
       {/* Extras */}
       <section>
@@ -168,6 +168,57 @@ export function StockManager() {
         <NewExtra ingredients={data.ingredients} onAdd={(body) => mutate("extra-new", "/extras", "POST", body)} />
       </section>
     </div>
+  );
+}
+
+function OptionList({
+  title,
+  noun,
+  path,
+  help,
+  options,
+  pending,
+  mutate,
+}: {
+  title: string;
+  noun: string;
+  path: string;
+  help?: string;
+  options: { id: number; name: string; isAvailable: boolean }[];
+  pending: string | null;
+  mutate: (key: string, path: string, method: string, body: unknown) => Promise<void>;
+}) {
+  return (
+    <section>
+      <h2 className="heading mb-1 text-lg text-cream">{title}</h2>
+      {help && <p className="mb-3 text-sm text-muted">{help}</p>}
+      <div className={`grid gap-2 sm:grid-cols-2 lg:grid-cols-3 ${help ? "" : "mt-2"}`}>
+        {options.map((o) => (
+          <div key={o.id} className="card flex items-center justify-between gap-3 px-4 py-3">
+            <p className="min-w-0 truncate font-semibold">{o.name}</p>
+            <div className="flex items-center gap-2">
+              <Toggle
+                label={`${o.name} availability`}
+                checked={o.isAvailable}
+                disabled={pending === `${noun}-${o.id}`}
+                onChange={(v) => mutate(`${noun}-${o.id}`, `${path}/${o.id}`, "PATCH", { isAvailable: v })}
+              />
+              <button
+                type="button"
+                aria-label={`Delete ${o.name}`}
+                title={`Delete ${noun}`}
+                className="rounded-lg px-2 py-1 text-muted hover:bg-bad/10 hover:text-bad"
+                disabled={pending === `${noun}-${o.id}`}
+                onClick={() => confirm(`Delete ${o.name}? Past orders keep it.`) && mutate(`${noun}-${o.id}`, `${path}/${o.id}`, "DELETE", undefined)}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <AddByName placeholder={`New ${noun}`} onAdd={(name) => mutate(`${noun}-new`, path, "POST", { name })} />
+    </section>
   );
 }
 

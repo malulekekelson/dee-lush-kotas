@@ -129,6 +129,14 @@ export function SettingsForm() {
               ))}
             </select>
           </div>
+          <div>
+            <label className="label" htmlFor="max-spices">Max spices per item</label>
+            <select id="max-spices" className="w-24" value={s.maxSpices} disabled={saving} onChange={(e) => put({ maxSpices: Number(e.target.value) })}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </div>
         </div>
       </section>
 

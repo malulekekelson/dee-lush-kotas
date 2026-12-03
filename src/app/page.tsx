@@ -16,6 +16,7 @@ export default async function HomePage() {
     deliveryEnabled: info.deliveryEnabled,
     deliveryFeeCents: info.deliveryFeeCents,
     maxSauces: info.maxSauces,
+    maxSpices: info.maxSpices,
   };
   return <Storefront initialMenu={menu} initialShop={shop} />;
 }

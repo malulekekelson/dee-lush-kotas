@@ -61,10 +61,15 @@ export function CartSheet({ open, onClose, menu, shop }: { open: boolean; onClos
   const views: LineView[] = useMemo(
     () =>
       cart.lines.map((line) => {
-        const r = priceCart(menu, [toInput(line)], { fulfillment: "collection", deliveryFeeCents: 0, maxSauces: shop.maxSauces });
+        const r = priceCart(menu, [toInput(line)], {
+          fulfillment: "collection",
+          deliveryFeeCents: 0,
+          maxSauces: shop.maxSauces,
+          maxSpices: shop.maxSpices,
+        });
         return r.ok ? { line, priced: r.quote.lines[0], error: null } : { line, priced: null, error: r.errors[0] };
       }),
-    [cart.lines, menu, shop.maxSauces],
+    [cart.lines, menu, shop.maxSauces, shop.maxSpices],
   );
   const hasInvalid = views.some((v) => v.error);
   const estimate = views.reduce((s, v) => s + (v.priced?.lineTotalCents ?? 0), 0);
@@ -370,9 +375,10 @@ function RadioCard({
   );
 }
 
-export function LineDetails({ line }: { line: { sauces: string[]; removed: string[]; extras: { name: string; priceCents: number }[]; notes: string | null; outOfOrder?: string[] } }) {
+export function LineDetails({ line }: { line: { sauces: string[]; spices?: string[]; removed: string[]; extras: { name: string; priceCents: number }[]; notes: string | null; outOfOrder?: string[] } }) {
   const parts: string[] = [];
   if (line.sauces.length) parts.push(`Sauce: ${line.sauces.join(", ")}`);
+  if (line.spices?.length) parts.push(`Spice: ${line.spices.join(", ")}`);
   if (line.removed.length) parts.push(`No ${line.removed.join(", no ").toLowerCase()}`);
   if (line.extras.length) parts.push(`+ ${line.extras.map((e) => e.name).join(", ")}`);
   return (
