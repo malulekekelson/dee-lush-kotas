@@ -20,7 +20,7 @@
       "binding": "DB",
       "database_name": "dee-lush-kotas-db",
       // Replace with the id printed by `npx wrangler d1 create dee-lush-kotas-db`
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "2986d447-7672-437f-9499-7593a8da5120",
       "migrations_dir": "migrations"
     }
   ],
@@ -33,7 +33,7 @@
   ],
   "vars": {
     // Public origin of the site, used for Paystack callback URLs.
-    "SITE_URL": "http://localhost:3000",
+    "SITE_URL": "https://dee-lush-kotas.malulekekelson.workers.dev",
     // Optional: public R2 custom domain (e.g. https://media.example.co.za). Empty = serve via /media/* from this worker.
     "MEDIA_BASE_URL": ""
   },
