@@ -33,17 +33,16 @@
   ],
   "vars": {
     // Public origin of the site, used for Paystack callback URLs.
-    "SITE_URL": "https://dee-lush-kotas.malulekekelson.workers.dev",
+    "SITE_URL": "https://deelush.co.za",
     // Optional: public R2 custom domain (e.g. https://media.example.co.za). Empty = serve via /media/* from this worker.
     "MEDIA_BASE_URL": ""
   },
   // Keep the *.workers.dev address on even when custom domains are added.
   "workers_dev": true,
-  // Custom domains: uncomment once deelush.co.za is an active zone in this Cloudflare
-  // account (Cloudflare then creates the DNS records + certificates automatically).
-  // "routes": [
-  //   { "pattern": "deelush.co.za", "custom_domain": true },
-  //   { "pattern": "www.deelush.co.za", "custom_domain": true }
-  // ],
+  // Custom domains (Cloudflare creates the DNS records + certificates automatically).
+  "routes": [
+    { "pattern": "deelush.co.za", "custom_domain": true },
+    { "pattern": "www.deelush.co.za", "custom_domain": true }
+  ],
   "observability": { "enabled": true }
 }
