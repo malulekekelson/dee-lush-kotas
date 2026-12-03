@@ -37,10 +37,13 @@
     // Optional: public R2 custom domain (e.g. https://media.example.co.za). Empty = serve via /media/* from this worker.
     "MEDIA_BASE_URL": ""
   },
-  // Uncomment and set your domain once it is on Cloudflare DNS (see README, "Custom domain").
+  // Keep the *.workers.dev address on even when custom domains are added.
+  "workers_dev": true,
+  // Custom domains: uncomment once deelush.co.za is an active zone in this Cloudflare
+  // account (Cloudflare then creates the DNS records + certificates automatically).
   // "routes": [
-  //   { "pattern": "deelushkotas.co.za", "custom_domain": true },
-  //   { "pattern": "www.deelushkotas.co.za", "custom_domain": true }
+  //   { "pattern": "deelush.co.za", "custom_domain": true },
+  //   { "pattern": "www.deelush.co.za", "custom_domain": true }
   // ],
   "observability": { "enabled": true }
 }
