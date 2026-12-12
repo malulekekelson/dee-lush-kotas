@@ -6,6 +6,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { BRAND } from "@/lib/brand";
 import { formatZAR, randsToCents } from "@/lib/money";
 import { priceCart } from "@/lib/pricing";
+import { rememberOrder } from "@/lib/recent-orders";
 import type { ApiBody, Fulfillment, Menu, PaymentMethod, PricedLine, Quote, ShopInfo } from "@/lib/types";
 import { toInput, useCart, type CartLine } from "./cart";
 
@@ -138,6 +139,7 @@ export function CartSheet({ open, onClose, menu, shop }: { open: boolean; onClos
         return;
       }
       localStorage.setItem(CHECKOUT_KEY, JSON.stringify({ name, phone, email, address }));
+      rememberOrder(body.code as string);
       cart.clear();
       if (body.paymentUrl) {
         window.location.assign(body.paymentUrl as string);

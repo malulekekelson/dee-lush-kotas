@@ -67,6 +67,12 @@ export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 
 export const ORDER_CODE_PATTERN = /^DLK-[A-HJ-NP-Z2-9]{6}$/;
 
+/** "Find my order": phone number plus the first name used on the order. */
+export const orderLookupSchema = z.object({
+  phone: saPhone,
+  name: z.string().trim().min(1, "Enter the name you ordered with.").max(80),
+});
+
 // ---------------------------------------------------------------------------
 // Admin
 // ---------------------------------------------------------------------------

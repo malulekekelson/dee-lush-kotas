@@ -12,6 +12,7 @@ import type { CartLineInput, Menu, MenuItem, ShopInfo } from "@/lib/types";
 import { CartProvider, useCart } from "./cart";
 import { CartSheet } from "./CartSheet";
 import { ItemCustomizer, OutOfOrderBadge } from "./ItemCustomizer";
+import { RecentOrders } from "./RecentOrders";
 
 const REFRESH_MS = 45_000;
 
@@ -129,6 +130,8 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
           </Link>
         </div>
       </nav>
+
+      <RecentOrders />
 
       <main className="mx-auto max-w-5xl px-5">
         {categories.map((c) => (

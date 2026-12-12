@@ -246,6 +246,51 @@ export async function getPublicOrder(db: D1Database, code: string): Promise<Publ
   return row ? toPublic(row) : null;
 }
 
+export interface OrderLookupHit {
+  code: string;
+  status: OrderStatus;
+  totalCents: number;
+  createdAt: string;
+}
+
+const firstWord = (s: string) => (s.trim().split(/\s+/)[0] ?? "").toLowerCase();
+
+/** Recent orders for a phone number whose first name matches (case-insensitive). Newest first. */
+export async function findRecentOrders(db: D1Database, phone: string, name: string, sinceIso: string): Promise<OrderLookupHit[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT code, customer_name, status, total_cents, created_at FROM orders
+       WHERE customer_phone = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 20`,
+    )
+    .bind(phone, sinceIso)
+    .all<{ code: string; customer_name: string; status: OrderStatus; total_cents: number; created_at: string }>();
+  const wanted = firstWord(name);
+  return results
+    .filter((r) => firstWord(r.customer_name) === wanted)
+    .slice(0, 5)
+    .map((r) => ({ code: r.code, status: r.status, totalCents: r.total_cents, createdAt: r.created_at }));
+}
+
+const LOOKUP_LIMIT = 10;
+const LOOKUP_WINDOW_MS = 15 * 60 * 1000;
+
+/** Counts a lookup for this IP; returns false when it is over 10 lookups per 15 minutes. */
+export async function allowOrderLookup(db: D1Database, ip: string): Promise<boolean> {
+  const now = new Date();
+  const windowFloor = new Date(now.getTime() - LOOKUP_WINDOW_MS).toISOString();
+  const row = await db
+    .prepare(
+      `INSERT INTO order_lookup_attempts (ip, attempts, window_start) VALUES (?, 1, ?)
+       ON CONFLICT (ip) DO UPDATE SET
+         attempts = CASE WHEN order_lookup_attempts.window_start < ? THEN 1 ELSE order_lookup_attempts.attempts + 1 END,
+         window_start = CASE WHEN order_lookup_attempts.window_start < ? THEN excluded.window_start ELSE order_lookup_attempts.window_start END
+       RETURNING attempts`,
+    )
+    .bind(ip, now.toISOString(), windowFloor, windowFloor)
+    .first<{ attempts: number }>();
+  return (row?.attempts ?? 1) <= LOOKUP_LIMIT;
+}
+
 export async function getOrderByReference(db: D1Database, reference: string) {
   return db
     .prepare("SELECT id, code, total_cents, payment_status, status FROM orders WHERE paystack_reference = ?")

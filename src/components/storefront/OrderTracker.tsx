@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { WhatsAppIcon, whatsappUrl } from "@/components/ui/WhatsApp";
 import { BRAND } from "@/lib/brand";
 import { formatZAR } from "@/lib/money";
+import { rememberOrder } from "@/lib/recent-orders";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, type ApiBody, type OrderStatus, type PublicOrder } from "@/lib/types";
 import { LineDetails } from "./CartSheet";
 
@@ -15,6 +16,9 @@ export function OrderTracker({ initial, reference }: { initial: PublicOrder; ref
   const [order, setOrder] = useState(initial);
   const [verifyMsg, setVerifyMsg] = useState<string | null>(reference ? "Confirming your payment…" : null);
   const verified = useRef(false);
+
+  // Remember this order on the device so the menu and Track page can link back to it.
+  useEffect(() => rememberOrder(initial.code), [initial.code]);
 
   const refresh = useCallback(async () => {
     try {
@@ -69,6 +73,8 @@ export function OrderTracker({ initial, reference }: { initial: PublicOrder; ref
           {order.fulfillment === "collection" ? `Collection at ${BRAND.addressShort}.` : "Delivery inside Molware Estate."}
           {order.isPreorder && " Pre-order — we'll prepare it when we open."}
         </p>
+
+        <SaveOrder code={order.code} />
 
         {verifyMsg && <p className="mt-4 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm text-warn">{verifyMsg}</p>}
 
@@ -146,7 +152,7 @@ export function OrderTracker({ initial, reference }: { initial: PublicOrder; ref
             </a>
           </span>
         ))}
-        . Keep your code <strong className="text-cream">{order.code}</strong> to track this order.
+        . Lost this page? Tap <strong className="text-cream">Track order</strong> on the menu and enter your phone number.
       </p>
       <a
         href={whatsappUrl(`Hi Dee-Lush Kota's, I have a question about my order ${order.code}.`)}
@@ -156,6 +162,51 @@ export function OrderTracker({ initial, reference }: { initial: PublicOrder; ref
       >
         <WhatsAppIcon /> WhatsApp us about this order
       </a>
+    </div>
+  );
+}
+
+/** Lets the customer keep the order link: native share sheet, WhatsApp-to-self, or copy. */
+function SaveOrder({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const [url, setUrl] = useState(`/order/${code}`);
+  useEffect(() => setUrl(`${window.location.origin}/order/${code}`), [code]);
+  const text = `My Dee-Lush Kota's order ${code} — track it here: ${url}`;
+
+  async function share() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `Order ${code}`, text: `My Dee-Lush Kota's order ${code}`, url });
+        return;
+      } catch {
+        /* cancelled — fall through to copy */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt("Copy your order link:", url);
+    }
+  }
+
+  return (
+    <div className="mt-4 rounded-xl border border-gold/30 bg-gold/5 p-3">
+      <p className="text-sm text-gold-soft">📌 Save this order so you can check on it later:</p>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(text)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn bg-[#25D366] text-sm text-white hover:bg-[#1ebe5b]"
+        >
+          <WhatsAppIcon className="h-4 w-4" /> Send to my WhatsApp
+        </a>
+        <button type="button" onClick={share} className="btn border border-coal-3 bg-coal-2 text-sm hover:border-gold">
+          {copied ? "Link copied ✓" : "Share / copy link"}
+        </button>
+      </div>
     </div>
   );
 }
