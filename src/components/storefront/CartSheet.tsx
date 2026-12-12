@@ -31,7 +31,8 @@ export function CartSheet({ open, onClose, menu, shop }: { open: boolean; onClos
   const [fulfillment, setFulfillment] = useState<Fulfillment>("collection");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
-  const [payment, setPayment] = useState<PaymentMethod>("paystack");
+  const onlineOk = shop.onlinePaymentsEnabled;
+  const [payment, setPayment] = useState<PaymentMethod>(onlineOk ? "paystack" : "cash");
   const [changeFor, setChangeFor] = useState("");
 
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -56,6 +57,11 @@ export function CartSheet({ open, onClose, menu, shop }: { open: boolean; onClos
   useEffect(() => {
     if (!open) setStep("cart");
   }, [open]);
+
+  // If online payments get switched off while the page is open, fall back to cash.
+  useEffect(() => {
+    if (!onlineOk && payment === "paystack") setPayment("cash");
+  }, [onlineOk, payment]);
 
   // Client-side estimate per line (the server recalculates everything at checkout).
   const views: LineView[] = useMemo(
@@ -309,9 +315,22 @@ export function CartSheet({ open, onClose, menu, shop }: { open: boolean; onClos
         <fieldset>
           <legend className="label">Payment</legend>
           <div className="grid grid-cols-2 gap-2">
-            <RadioCard name="payment" checked={payment === "paystack"} onChange={() => setPayment("paystack")} title="Pay online" sub="Card / EFT via Paystack" />
+            <RadioCard
+              name="payment"
+              checked={payment === "paystack"}
+              onChange={() => setPayment("paystack")}
+              disabled={!onlineOk}
+              title="Pay online"
+              sub={onlineOk ? "Card via Paystack" : "Back soon"}
+            />
             <RadioCard name="payment" checked={payment === "cash"} onChange={() => setPayment("cash")} title="Cash in person" sub={fulfillment === "delivery" ? "Pay the driver" : "Pay when you collect"} />
           </div>
+          {!onlineOk && (
+            <p className="mt-3 rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm text-gold-soft">
+              💳 Online payment is temporarily unavailable — it will be back soon. For now, please pay cash
+              {fulfillment === "delivery" ? " to the driver" : " when you collect"}.
+            </p>
+          )}
           {payment === "paystack" && (
             <div className="mt-3">
               <label className="label" htmlFor="c-email">Email (for your receipt)</label>

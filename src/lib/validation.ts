@@ -128,6 +128,7 @@ export const settingsSchema = z.object({
   deliveryFeeCents: priceCents.optional(),
   maxSauces: z.number().int().min(1).max(5).optional(),
   maxSpices: z.number().int().min(1).max(5).optional(),
+  onlinePaymentsEnabled: z.boolean().optional(),
   hours: z
     .array(
       z

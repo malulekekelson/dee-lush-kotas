@@ -77,7 +77,11 @@ export function OrderTracker({ initial, reference }: { initial: PublicOrder; ref
         ) : awaitingPayment ? (
           <div className="mt-6 rounded-xl border border-coal-3 bg-coal-2 p-4">
             <p className="font-semibold">Awaiting online payment</p>
-            <p className="mt-1 text-sm text-muted">Your order goes to the kitchen as soon as Paystack confirms payment.</p>
+            <p className="mt-1 text-sm text-muted">
+              {order.paymentUrl
+                ? "Your order goes to the kitchen as soon as Paystack confirms payment."
+                : "Online payment is temporarily unavailable. Please place a new order and pay cash in person, or contact us."}
+            </p>
             {order.paymentUrl && (
               <a href={order.paymentUrl} className="btn-gold mt-3 w-full">
                 Complete payment · {formatZAR(order.totalCents)}

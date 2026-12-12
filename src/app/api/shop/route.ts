@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /** Live open/closed status (Africa/Johannesburg) + public shop settings. */
 export const GET = handler(async () => {
-  const { status, hours, deliveryEnabled, deliveryFeeCents, maxSauces, maxSpices } = await loadShopInfo(await getDb());
-  const body: ShopInfo = { status, hours, deliveryEnabled, deliveryFeeCents, maxSauces, maxSpices };
+  const { status, hours, deliveryEnabled, deliveryFeeCents, maxSauces, maxSpices, onlinePaymentsEnabled } = await loadShopInfo(await getDb());
+  const body: ShopInfo = { status, hours, deliveryEnabled, deliveryFeeCents, maxSauces, maxSpices, onlinePaymentsEnabled };
   return json(body);
 });

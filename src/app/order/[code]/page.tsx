@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { OrderTracker } from "@/components/storefront/OrderTracker";
 import { getDb } from "@/db/client";
 import { getPublicOrder } from "@/db/orders";
+import { loadShopInfo } from "@/db/settings";
 import { ORDER_CODE_PATTERN } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -17,8 +18,10 @@ export default async function OrderPage({
 }) {
   const code = (await params).code.toUpperCase();
   if (!ORDER_CODE_PATTERN.test(code)) notFound();
-  const order = await getPublicOrder(await getDb(), code);
+  const db = await getDb();
+  const order = await getPublicOrder(db, code);
   if (!order) notFound();
+  if (order.paymentUrl && !(await loadShopInfo(db)).onlinePaymentsEnabled) order.paymentUrl = null;
 
   // Paystack appends ?trxref=...&reference=... to the callback URL.
   const sp = await searchParams;

@@ -21,6 +21,8 @@ export interface ShopSettings {
   deliveryFeeCents: number;
   maxSauces: number;
   maxSpices: number;
+  /** Online (card) payments offered at checkout. Off = cash in person only. */
+  onlinePaymentsEnabled: boolean;
 }
 
 export interface ShopStatus {
@@ -40,6 +42,7 @@ export interface ShopInfo {
   deliveryFeeCents: number;
   maxSauces: number;
   maxSpices: number;
+  onlinePaymentsEnabled: boolean;
 }
 
 export interface MenuIngredient {

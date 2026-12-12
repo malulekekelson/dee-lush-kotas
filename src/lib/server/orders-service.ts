@@ -32,6 +32,13 @@ export async function placeOrder(input: CreateOrderInput, siteUrlFallback: strin
   if (shop.status.orderMode === "unavailable") {
     return { ok: false, status: 409, error: "Sorry — we're not taking orders right now." };
   }
+  if (input.paymentMethod === "paystack" && !shop.onlinePaymentsEnabled) {
+    return {
+      ok: false,
+      status: 409,
+      error: "Online payment is temporarily unavailable — it will be back soon. Please choose Cash in Person.",
+    };
+  }
   if (input.fulfillment === "delivery" && !shop.deliveryEnabled) {
     return { ok: false, status: 409, error: "Delivery is unavailable right now — please choose collection." };
   }

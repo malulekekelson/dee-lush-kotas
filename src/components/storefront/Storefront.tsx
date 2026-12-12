@@ -89,6 +89,12 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
             <StatusBadge status={shop.status} />
           </div>
           <p className={`mt-4 text-sm ${shop.status.state === "open" ? "text-muted" : "text-warn"}`}>{shop.status.detail}</p>
+          {!shop.onlinePaymentsEnabled && (
+            <p className="mt-3 inline-flex items-start gap-2 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-sm text-gold-soft">
+              <span aria-hidden>💳</span>
+              <span>Online payment is coming back soon. For now we accept cash in person — on collection or to the driver.</span>
+            </p>
+          )}
           <div className="mt-4 flex flex-wrap gap-2 text-sm">
             <a href={BRAND.mapsUrl} target="_blank" rel="noreferrer" className="chip border-coal-3 bg-coal-2 hover:border-gold/60">
               📍 {BRAND.addressShort}
@@ -195,7 +201,9 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
             <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-[#4ade80] hover:underline">
               <WhatsAppIcon className="h-4 w-4" /> WhatsApp {BRAND.whatsapp.display}
             </a>
-            <p className="mt-2">Pay online (Paystack) or cash in person.</p>
+            <p className="mt-2">
+              {shop.onlinePaymentsEnabled ? "Pay online or cash in person." : "Cash in person — online payment coming back soon."}
+            </p>
           </div>
         </div>
         <p className="py-8 text-center text-xs">© {new Date().getFullYear()} {BRAND.name}</p>

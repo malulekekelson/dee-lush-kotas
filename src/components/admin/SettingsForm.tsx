@@ -100,6 +100,23 @@ export function SettingsForm() {
           </span>
         </label>
         <label className="flex items-center gap-3">
+          <input
+            type="checkbox"
+            checked={s.onlinePaymentsEnabled}
+            disabled={saving}
+            onChange={(e) =>
+              put({ onlinePaymentsEnabled: e.target.checked }, e.target.checked ? "Online payments switched on." : "Online payments switched off — cash only.")
+            }
+          />
+          <span>
+            Accept online payments
+            <span className="block text-xs text-muted">
+              Off = Cash in Person only; customers see &ldquo;online payment coming back soon&rdquo;. Only switch on once a payment
+              provider is set up.
+            </span>
+          </span>
+        </label>
+        <label className="flex items-center gap-3">
           <input type="checkbox" checked={s.deliveryEnabled} disabled={saving} onChange={(e) => put({ deliveryEnabled: e.target.checked })} />
           <span>Offer delivery inside Molware Estate</span>
         </label>
