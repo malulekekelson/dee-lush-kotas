@@ -57,7 +57,7 @@ export const createOrderSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.fulfillment === "delivery" && !v.deliveryAddress) {
-      ctx.addIssue({ code: "custom", path: ["deliveryAddress"], message: "Please add your unit / house number in Molware Estate." });
+      ctx.addIssue({ code: "custom", path: ["deliveryAddress"], message: "Please add your delivery address." });
     }
     if (v.paymentMethod === "paystack" && !v.customerEmail) {
       ctx.addIssue({ code: "custom", path: ["customerEmail"], message: "An email address is required for online payment receipts." });
@@ -135,6 +135,8 @@ export const settingsSchema = z.object({
   maxSauces: z.number().int().min(1).max(5).optional(),
   maxSpices: z.number().int().min(1).max(5).optional(),
   onlinePaymentsEnabled: z.boolean().optional(),
+  address: z.string().trim().min(3, "Enter the shop address.").max(120).optional(),
+  deliveryArea: z.string().trim().max(60).optional(),
   hours: z
     .array(
       z
@@ -144,3 +146,57 @@ export const settingsSchema = z.object({
     .max(7)
     .optional(),
 });
+
+// ---------------------------------------------------------------------------
+// Sales book
+// ---------------------------------------------------------------------------
+
+const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD.");
+export const salesRangeSchema = z
+  .object({ from: ymd, to: ymd })
+  .refine((r) => r.from <= r.to, "The start date must be before the end date.")
+  .refine((r) => Date.parse(r.to) - Date.parse(r.from) <= 400 * 86_400_000, "Pick a range of a year or less.");
+
+/** A moment in time; must be in the past (allowing a little clock drift) and not absurdly old. */
+const when = z
+  .string()
+  .refine((s) => !Number.isNaN(Date.parse(s)), "Enter a valid date and time.")
+  .transform((s) => new Date(s).toISOString())
+  .refine((s) => s > "2024-01-01" && Date.parse(s) < Date.now() + 15 * 60_000, "The date can't be in the future.");
+
+const bookText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((s) => s || null);
+
+const money = z.number().int().min(0).max(10_000_000);
+
+export const saleSchema = z.object({
+  soldAt: when,
+  paymentMethod: z.enum(["cash", "card", "eft", "online", "other"]),
+  items: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, "Every line needs a name.").max(80),
+        quantity: z.number().int().min(1).max(999),
+        unitPriceCents: money,
+      }),
+    )
+    .min(1, "Add at least one item.")
+    .max(60),
+  customerName: bookText(80),
+  note: bookText(300),
+});
+export type SaleInput = z.infer<typeof saleSchema>;
+
+export const expenseSchema = z.object({
+  spentAt: when,
+  description: z.string().trim().min(1, "Say what the money was spent on.").max(120),
+  amountCents: money.min(1, "Enter an amount."),
+  paymentMethod: z.enum(["cash", "card", "eft", "other"]),
+  note: bookText(300),
+});
+export type ExpenseInput = z.infer<typeof expenseSchema>;

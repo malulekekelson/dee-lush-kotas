@@ -11,6 +11,8 @@ const DEFAULTS: ShopSettings = {
   maxSauces: 2,
   maxSpices: 2,
   onlinePaymentsEnabled: false,
+  address: "6812 Molware Estate, Centurion",
+  deliveryArea: "Molware Estate",
 };
 
 const OVERRIDE_MODES: OverrideMode[] = ["auto", "open", "closed", "busy"];
@@ -37,6 +39,8 @@ export async function loadSettingsAndHours(db: D1Database): Promise<{ settings: 
     onlinePaymentsEnabled: map.has("online_payments_enabled")
       ? bool(map.get("online_payments_enabled"))
       : DEFAULTS.onlinePaymentsEnabled,
+    address: map.get("shop_address")?.trim() || DEFAULTS.address,
+    deliveryArea: map.has("delivery_area") ? (map.get("delivery_area") ?? "").trim() : DEFAULTS.deliveryArea,
   };
   const hours = (h.results as { day_of_week: number; open_time: string; close_time: string; is_closed: number }[]).map(
     (r): OperatingHours => ({
@@ -59,6 +63,8 @@ export async function loadShopInfo(db: D1Database, now = new Date()): Promise<Sh
     maxSauces: settings.maxSauces,
     maxSpices: settings.maxSpices,
     onlinePaymentsEnabled: settings.onlinePaymentsEnabled,
+    address: settings.address,
+    deliveryArea: settings.deliveryArea,
     settings,
   };
 }
@@ -75,6 +81,9 @@ export async function saveSettings(db: D1Database, patch: Partial<ShopSettings>,
   if (patch.maxSpices !== undefined) entries.push(["max_spices", String(patch.maxSpices)]);
   if (patch.onlinePaymentsEnabled !== undefined)
     entries.push(["online_payments_enabled", patch.onlinePaymentsEnabled ? "1" : "0"]);
+
+  if (patch.address !== undefined) entries.push(["shop_address", patch.address]);
+  if (patch.deliveryArea !== undefined) entries.push(["delivery_area", patch.deliveryArea]);
 
   const stmts: D1PreparedStatement[] = entries.map(([k, v]) =>
     db

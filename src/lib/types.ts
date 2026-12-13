@@ -23,6 +23,10 @@ export interface ShopSettings {
   maxSpices: number;
   /** Online (card) payments offered at checkout. Off = cash in person only. */
   onlinePaymentsEnabled: boolean;
+  /** Where customers collect, shown on the storefront. */
+  address: string;
+  /** Where delivery is offered, e.g. "Molware Estate". Empty = no named area. */
+  deliveryArea: string;
 }
 
 export interface ShopStatus {
@@ -43,6 +47,8 @@ export interface ShopInfo {
   maxSauces: number;
   maxSpices: number;
   onlinePaymentsEnabled: boolean;
+  address: string;
+  deliveryArea: string;
 }
 
 export interface MenuIngredient {
@@ -221,6 +227,49 @@ export const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
 };
 
 export const CANCELLABLE: OrderStatus[] = ["pending_payment", "received", "preparing", "ready"];
+
+// ---------------------------------------------------------------------------
+// Sales book
+// ---------------------------------------------------------------------------
+
+export type SalePaymentMethod = "cash" | "card" | "eft" | "online" | "other";
+export type ExpensePaymentMethod = Exclude<SalePaymentMethod, "online">;
+
+export const SALE_PAYMENT_LABEL: Record<SalePaymentMethod, string> = {
+  cash: "Cash",
+  card: "Card machine",
+  eft: "EFT / transfer",
+  online: "Paid online",
+  other: "Other",
+};
+
+export interface SaleItem {
+  name: string;
+  quantity: number;
+  unitPriceCents: number;
+}
+
+export interface Sale {
+  id: number;
+  soldAt: string;
+  source: "manual" | "order";
+  /** Website order code when the sale came from an online order. */
+  orderCode: string | null;
+  paymentMethod: SalePaymentMethod;
+  items: SaleItem[];
+  totalCents: number;
+  customerName: string | null;
+  note: string | null;
+}
+
+export interface Expense {
+  id: number;
+  spentAt: string;
+  description: string;
+  amountCents: number;
+  paymentMethod: ExpensePaymentMethod;
+  note: string | null;
+}
 
 /** Loose shape of JSON bodies returned by our API routes (success payloads plus error fields). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

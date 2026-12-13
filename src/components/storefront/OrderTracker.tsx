@@ -12,7 +12,17 @@ import { LineDetails } from "./CartSheet";
 const STEPS: OrderStatus[] = ["received", "preparing", "ready", "completed"];
 const TERMINAL: OrderStatus[] = ["completed", "cancelled"];
 
-export function OrderTracker({ initial, reference }: { initial: PublicOrder; reference: string | null }) {
+export function OrderTracker({
+  initial,
+  reference,
+  address,
+  deliveryArea,
+}: {
+  initial: PublicOrder;
+  reference: string | null;
+  address: string;
+  deliveryArea: string;
+}) {
   const [order, setOrder] = useState(initial);
   const [verifyMsg, setVerifyMsg] = useState<string | null>(reference ? "Confirming your payment…" : null);
   const verified = useRef(false);
@@ -70,7 +80,7 @@ export function OrderTracker({ initial, reference }: { initial: PublicOrder; ref
         <h1 className="heading text-3xl text-gold">{order.code}</h1>
         <p className="mt-1 text-muted">
           {order.firstName ? `Thanks, ${order.firstName}! ` : ""}
-          {order.fulfillment === "collection" ? `Collection at ${BRAND.addressShort}.` : "Delivery inside Molware Estate."}
+          {order.fulfillment === "collection" ? `Collection at ${address}.` : deliveryArea ? `Delivery inside ${deliveryArea}.` : "Delivery to your address."}
           {order.isPreorder && " Pre-order — we'll prepare it when we open."}
         </p>
 

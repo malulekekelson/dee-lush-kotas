@@ -295,20 +295,25 @@ export function CartSheet({ open, onClose, menu, shop }: { open: boolean; onClos
         <fieldset>
           <legend className="label">How do you want it?</legend>
           <div className="grid grid-cols-2 gap-2">
-            <RadioCard name="fulfillment" checked={fulfillment === "collection"} onChange={() => setFulfillment("collection")} title="Collection" sub={BRAND.addressShort} />
+            <RadioCard name="fulfillment" checked={fulfillment === "collection"} onChange={() => setFulfillment("collection")} title="Collection" sub={shop.address} />
             <RadioCard
               name="fulfillment"
               checked={fulfillment === "delivery"}
               onChange={() => setFulfillment("delivery")}
               disabled={!shop.deliveryEnabled}
               title="Delivery"
-              sub={shop.deliveryEnabled ? `Molware Estate only${shop.deliveryFeeCents ? ` · ${formatZAR(shop.deliveryFeeCents)}` : ""}` : "Unavailable today"}
+              sub={shop.deliveryEnabled ? `${shop.deliveryArea ? `${shop.deliveryArea} only` : "To your door"}${shop.deliveryFeeCents ? ` · ${formatZAR(shop.deliveryFeeCents)}` : ""}` : "Unavailable today"}
             />
           </div>
           {fulfillment === "delivery" && (
             <div className="mt-3">
-              <label className="label" htmlFor="c-addr">Unit / house number in Molware Estate</label>
-              <input id="c-addr" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="e.g. Unit 14, Block C" />
+              <label className="label" htmlFor="c-addr">{shop.deliveryArea ? `Unit / house number in ${shop.deliveryArea}` : "Delivery address"}</label>
+              <input
+                id="c-addr"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder={shop.deliveryArea ? "e.g. Unit 14, Block C" : "House number, street, landmark"}
+              />
               {fieldError("deliveryAddress")}
             </div>
           )}

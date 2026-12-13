@@ -25,6 +25,8 @@ export function SettingsForm() {
   const [hours, setHours] = useState<OperatingHours[]>([]);
   const [busyMessage, setBusyMessage] = useState("");
   const [fee, setFee] = useState("0");
+  const [address, setAddress] = useState("");
+  const [deliveryArea, setDeliveryArea] = useState("");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -33,6 +35,8 @@ export function SettingsForm() {
     setHours(r.hours);
     setBusyMessage(r.settings.busyMessage);
     setFee(centsToRandsInput(r.settings.deliveryFeeCents));
+    setAddress(r.settings.address);
+    setDeliveryArea(r.settings.deliveryArea);
   };
 
   useEffect(() => {
@@ -92,6 +96,42 @@ export function SettingsForm() {
       </section>
 
       <section className="card space-y-4 p-4">
+        <div>
+          <h2 className="heading text-lg text-cream">Where we are</h2>
+          <p className="text-sm text-muted">Shown to customers on the menu, at checkout and on their order page.</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="shop-address">Shop address (for collection)</label>
+          <div className="flex gap-2">
+            <input id="shop-address" value={address} maxLength={120} onChange={(e) => setAddress(e.target.value)} />
+            <button
+              className="btn-ghost shrink-0"
+              disabled={saving || !address.trim() || address.trim() === s.address}
+              onClick={() => put({ address }, "Address updated — customers see it now.")}
+            >
+              Save
+            </button>
+          </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="delivery-area">Delivery area</label>
+          <div className="flex gap-2">
+            <input
+              id="delivery-area"
+              value={deliveryArea}
+              maxLength={60}
+              placeholder="e.g. Molware Estate — leave empty for any address"
+              onChange={(e) => setDeliveryArea(e.target.value)}
+            />
+            <button className="btn-ghost shrink-0" disabled={saving || deliveryArea.trim() === s.deliveryArea} onClick={() => put({ deliveryArea }, "Delivery area updated.")}>
+              Save
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-muted">Customers see &ldquo;{s.deliveryArea ? `${s.deliveryArea} only` : "To your door"}&rdquo; when choosing delivery.</p>
+        </div>
+      </section>
+
+      <section className="card space-y-4 p-4">
         <h2 className="heading text-lg text-cream">Ordering</h2>
         <label className="flex items-center gap-3">
           <input type="checkbox" checked={s.acceptPreorders} disabled={saving} onChange={(e) => put({ acceptPreorders: e.target.checked })} />
@@ -118,7 +158,7 @@ export function SettingsForm() {
         </label>
         <label className="flex items-center gap-3">
           <input type="checkbox" checked={s.deliveryEnabled} disabled={saving} onChange={(e) => put({ deliveryEnabled: e.target.checked })} />
-          <span>Offer delivery inside Molware Estate</span>
+          <span>Offer delivery{s.deliveryArea ? ` inside ${s.deliveryArea}` : ""}</span>
         </label>
         <div className="flex flex-wrap items-end gap-4">
           <div>

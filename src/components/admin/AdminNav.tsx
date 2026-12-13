@@ -9,6 +9,7 @@ export function AdminNav({ base }: { base: string }) {
   const router = useRouter();
   const links = [
     { href: base, label: "Orders" },
+    { href: `${base}/sales`, label: "Sales" },
     { href: `${base}/stock`, label: "Stock" },
     { href: `${base}/menu`, label: "Menu" },
     { href: `${base}/settings`, label: "Shop" },

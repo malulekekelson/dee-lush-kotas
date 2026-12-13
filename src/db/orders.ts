@@ -1,4 +1,5 @@
 import { bool, nowIso } from "./client";
+import { orderSaleStatement } from "./sales";
 import { sastDayBounds } from "@/lib/hours";
 import type {
   AdminOrder,
@@ -343,7 +344,7 @@ export async function transitionOrder(db: D1Database, id: number, next: OrderSta
   const ts = nowIso();
   // Cash is collected when the order is handed over.
   const markCashPaid = next === "completed" && current.paymentMethod === "cash" && current.paymentStatus === "pending_cash";
-  const r = await db
+  const update = db
     .prepare(
       `UPDATE orders
           SET status = ?, updated_at = ?,
@@ -351,8 +352,9 @@ export async function transitionOrder(db: D1Database, id: number, next: OrderSta
               paid_at = CASE WHEN ? THEN ? ELSE paid_at END
         WHERE id = ? AND status = ?`,
     )
-    .bind(next, ts, markCashPaid ? 1 : 0, markCashPaid ? 1 : 0, ts, id, current.status)
-    .run();
+    .bind(next, ts, markCashPaid ? 1 : 0, markCashPaid ? 1 : 0, ts, id, current.status);
+  // Completed orders go into the sales book in the same transaction.
+  const [r] = await db.batch(next === "completed" ? [update, orderSaleStatement(db, current, ts)] : [update]);
   if (r.meta.changes === 0) return { ok: false, status: 409, error: "Order was updated by someone else — refresh and try again." };
   const order = await getAdminOrder(db, id);
   return { ok: true, order: order! };

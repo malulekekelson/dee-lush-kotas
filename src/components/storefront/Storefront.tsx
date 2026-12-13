@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FoodImage } from "@/components/ui/FoodImage";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WhatsAppFloat, WhatsAppIcon, whatsappUrl } from "@/components/ui/WhatsApp";
-import { BRAND } from "@/lib/brand";
+import { BRAND, mapsUrlFor } from "@/lib/brand";
 import { groupHours } from "@/lib/hours";
 import { formatZAR } from "@/lib/money";
 import type { CartLineInput, Menu, MenuItem, ShopInfo } from "@/lib/types";
@@ -97,8 +97,8 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2 text-sm">
-            <a href={BRAND.mapsUrl} target="_blank" rel="noreferrer" className="chip border-coal-3 bg-coal-2 hover:border-gold/60">
-              📍 {BRAND.addressShort}
+            <a href={mapsUrlFor(shop.address)} target="_blank" rel="noreferrer" className="chip border-coal-3 bg-coal-2 hover:border-gold/60">
+              📍 {shop.address}
             </a>
             {BRAND.phones.map((p) => (
               <a key={p.tel} href={`tel:${p.tel}`} className="chip border-coal-3 bg-coal-2 hover:border-gold/60">
@@ -181,7 +181,7 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
           <div>
             <p className="heading text-base text-gold">{BRAND.name}</p>
             <p className="mt-1">{BRAND.tagline}</p>
-            <p className="mt-3">{BRAND.address}</p>
+            <p className="mt-3">{shop.address}</p>
           </div>
           <div>
             <p className="heading mb-2 text-sm text-cream">Hours</p>

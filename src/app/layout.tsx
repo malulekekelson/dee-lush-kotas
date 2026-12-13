@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} — ${BRAND.tagline}`, template: `%s · ${BRAND.name}` },
-  description: `Order kotas, hotdogs and chips from ${BRAND.name}, ${BRAND.addressShort}. Pay online or cash on collection.`,
+  description: `Order kotas, hotdogs and chips from ${BRAND.name}. Cash on collection or delivery.`,
   applicationName: BRAND.name,
 };
 

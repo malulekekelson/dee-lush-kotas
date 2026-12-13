@@ -18,6 +18,8 @@ export default async function HomePage() {
     maxSauces: info.maxSauces,
     maxSpices: info.maxSpices,
     onlinePaymentsEnabled: info.onlinePaymentsEnabled,
+    address: info.address,
+    deliveryArea: info.deliveryArea,
   };
   return <Storefront initialMenu={menu} initialShop={shop} />;
 }

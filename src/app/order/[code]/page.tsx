@@ -21,12 +21,13 @@ export default async function OrderPage({
   const db = await getDb();
   const order = await getPublicOrder(db, code);
   if (!order) notFound();
-  if (order.paymentUrl && !(await loadShopInfo(db)).onlinePaymentsEnabled) order.paymentUrl = null;
+  const shop = await loadShopInfo(db);
+  if (order.paymentUrl && !shop.onlinePaymentsEnabled) order.paymentUrl = null;
 
   // Paystack appends ?trxref=...&reference=... to the callback URL.
   const sp = await searchParams;
   const ref = sp.reference ?? sp.trxref;
   const reference = typeof ref === "string" && ref.startsWith(`${code}-`) ? ref : null;
 
-  return <OrderTracker initial={order} reference={reference} />;
+  return <OrderTracker initial={order} reference={reference} address={shop.address} deliveryArea={shop.deliveryArea} />;
 }
