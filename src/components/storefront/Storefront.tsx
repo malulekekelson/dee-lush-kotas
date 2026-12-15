@@ -204,12 +204,26 @@ function StorefrontInner({ initialMenu, initialShop }: { initialMenu: Menu; init
             <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-[#4ade80] hover:underline">
               <WhatsAppIcon className="h-4 w-4" /> WhatsApp {BRAND.whatsapp.display}
             </a>
+            <a href={`mailto:${BRAND.email}`} className="mt-1 block hover:text-gold">
+              {BRAND.email}
+            </a>
             <p className="mt-2">
               {shop.onlinePaymentsEnabled ? "Pay online or cash in person." : "Cash in person — online payment coming back soon."}
             </p>
           </div>
         </div>
-        <p className="py-8 text-center text-xs">© {new Date().getFullYear()} {BRAND.name}</p>
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 py-8 text-xs">
+          <span>© {new Date().getFullYear()} {BRAND.name}</span>
+          <Link href="/terms" className="hover:text-gold hover:underline">
+            Terms &amp; Conditions
+          </Link>
+          <Link href="/refunds" className="hover:text-gold hover:underline">
+            Refund &amp; Cancellation Policy
+          </Link>
+          <Link href="/track" className="hover:text-gold hover:underline">
+            Track an order
+          </Link>
+        </div>
       </footer>
 
       {/* Floating cart bar */}

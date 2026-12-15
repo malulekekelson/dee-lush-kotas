@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Sheet } from "@/components/ui/Sheet";
@@ -254,6 +255,17 @@ export function CartSheet({ open, onClose, menu, shop }: { open: boolean; onClos
                 ? `Pay ${quote ? formatZAR(quote.totalCents) : ""} with Paystack`
                 : "Place order · pay cash"}
           </button>
+          <p className="text-center text-xs text-muted">
+            By placing your order you agree to our{" "}
+            <Link href="/terms" target="_blank" className="text-gold hover:underline">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/refunds" target="_blank" className="text-gold hover:underline">
+              Refund &amp; Cancellation Policy
+            </Link>
+            .
+          </p>
         </div>
       }
     >

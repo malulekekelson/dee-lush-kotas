@@ -7,6 +7,8 @@ export const BRAND = {
   ],
   /** WhatsApp number in international format, digits only (063 539 9448 -> 27635399448). */
   whatsapp: { display: "063 539 9448", number: "27635399448" },
+  /** Forwarded by Cloudflare Email Routing to the owner's inbox. */
+  email: "info@deelush.co.za",
   timeZone: "Africa/Johannesburg",
 } as const;
 
